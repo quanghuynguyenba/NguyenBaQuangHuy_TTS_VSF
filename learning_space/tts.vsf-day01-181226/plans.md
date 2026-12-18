@@ -9,7 +9,7 @@
 | Khung giờ | Thời lượng | Chủ đề | Trạng thái | Tài liệu / Đầu ra |
 | :--- | :--- | :--- | :--- | :--- |
 | **13:30 – 14:15** | 45 phút | 1. Tư duy Top-Down & Mindmap (Xmind) | ✅ Hoàn thành | [top-down-approach-using-Mindmap.md](./sections/top-down-approach-using-Mindmap.md) · [Mindmap PNG](./images/software-testing-mind-map.png) |
-| **14:15 – 15:15** | 60 phút | 2. Nghiên cứu một sản phẩm (Product Research) | ⏳ Chưa làm | Mindmap phân tích sản phẩm trên 1 trang |
+| **14:15 – 15:15** | 60 phút | 2. Nghiên cứu một sản phẩm (Product Research) | ✅ Đã viết docs *(chưa vẽ Mindmap)* | [requirement_analysis](../../working_space/DiThoi/docs/requirement_analysis/README.md) · [architecture.md](../../working_space/DiThoi/docs/architecture.md) |
 | **15:15 – 15:30** | 15 phút | *Nghỉ giải lao* | — | — |
 | **15:30 – 16:30** | 60 phút | 3. Clean Code & Code Quality | ✅ Hoàn thành | [clean-code-code-quality.md](./sections/clean-code-code-quality.md) · [Checklist ĐiThôi](../../working_space/DiThoi/docs/code-quality-checklist.md) |
 | **16:30 – 17:45** | 75 phút | 4. Nguyên lý SOLID & 10 Design Patterns | ✅ Hoàn thành | [solid-principles.md](./sections/solid-principles.md) · [design-pattern.md](./sections/design-pattern.md) |
@@ -35,7 +35,9 @@
 ---
 
 ### 2. Nghiên cứu một sản phẩm (Product Research)
-- **Mục tiêu:** Áp dụng tư duy Top-Down + Xmind để phân tích một sản phẩm thực tế một cách có hệ thống.
+> **Tài liệu đã viết (Dự án ĐiThôi):** [README.md](../../working_space/DiThoi/docs/requirement_analysis/README.md) · [BRD.md](../../working_space/DiThoi/docs/requirement_analysis/BRD.md) · [SRS.md](../../working_space/DiThoi/docs/requirement_analysis/SRS.md) · [architecture.md](../../working_space/DiThoi/docs/architecture.md)
+
+- **Mục tiêu:** Áp dụng tư duy Top-Down để phân tích một sản phẩm thực tế một cách có hệ thống.
 - **Khái niệm trọng tâm (Khung phân tích sản phẩm):**
   - **Vấn đề & Người dùng mục tiêu (Problem & Target Users):** Ai là người dùng? Sản phẩm giải quyết nỗi đau (pain point) nào?
   - **Giá trị cốt lõi (Core Value Proposition):** Tại sao người dùng chọn sản phẩm này thay vì các giải pháp thay thế?
@@ -43,10 +45,9 @@
   - **Mô hình kinh doanh (Business Model):** Sản phẩm kiếm tiền bằng cách nào? (Freemium, thuê bao định kỳ, sàn giao dịch, v.v.)
   - **Công nghệ & Kiến trúc (Tổng quan):** Nền tảng (web/mobile), các tích hợp chính, điểm mạnh về khả năng mở rộng/UX.
   - **Điểm mạnh, Điểm yếu & Cơ hội (Strengths, Weaknesses & Opportunities):** Có thể cải thiện điều gì?
-- **Bài tập thực hành:**
-  - [ ] Chọn 1 sản phẩm (ví dụ: Notion, Grab, Spotify, hoặc một sản phẩm liên quan đến team của bạn).
-  - [ ] Xây dựng một **Xmind theo hướng Top-Down** bao phủ 6 nhánh nêu trên.
-  - [ ] Tóm tắt 3 điểm đúc kết quan trọng nhất bằng gạch đầu dòng.
+- **Trạng thái thực hiện:**
+  - [x] Đã phân tích và viết bộ docs đầy đủ cho sản phẩm **ĐiThôi** (`BRD`, `SRS`, `use-cases`, `user-stories`, `architecture`).
+  - [ ] *(Tùy chọn sau này)* Vẽ Xmind tóm tắt sản phẩm trên 1 trang nếu cần trình bày trực quan.
 
 ---
 
@@ -101,7 +102,7 @@
 ---
 
 ## Checklist cuối ngày
-- [ ] Đã tạo Xmind cho bài **Nghiên cứu sản phẩm**
+- [x] Đã hoàn thành bộ docs phân tích sản phẩm **ĐiThôi** *(chưa dự định vẽ Mindmap)*
 - [x] Đã tạo Mindmap / ghi chú cho **SOLID & 10 Design Patterns**
 - [x] Đã soạn xong **Clean Code Checklist** cá nhân & cho dự án ĐiThôi
 - [x] Đã xác định **3 thói quen Autonomy at Work**
