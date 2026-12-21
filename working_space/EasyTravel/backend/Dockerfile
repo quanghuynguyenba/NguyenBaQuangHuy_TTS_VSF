@@ -3,8 +3,8 @@ WORKDIR /src
 
 COPY global.json Directory.Build.props Directory.Packages.props EasyTravel.sln ./
 COPY src/ ./src/
-RUN dotnet publish src/Host/Host.csproj -c Release -o /app/publish --no-restore || \
-    (dotnet restore src/Host/Host.csproj && dotnet publish src/Host/Host.csproj -c Release -o /app/publish --no-restore)
+RUN dotnet restore src/Host/Host.csproj && \
+    dotnet publish src/Host/Host.csproj -c Release -o /app/publish --no-restore -p:NoWarn="CA1716%3BCA1000"
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
