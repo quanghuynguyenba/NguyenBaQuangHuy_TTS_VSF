@@ -214,6 +214,7 @@ public sealed partial class AgentClient(
         {
             return item.EventType switch
             {
+                "context" => ParseContext(item.Data),
                 "delta" => ParseDelta(item.Data),
                 "done" => ParseDone(item.Data),
                 "error" => ParseError(item.Data),
@@ -224,6 +225,47 @@ public sealed partial class AgentClient(
         {
             return new AgentStreamEvent.Error("INTERNAL", "Dữ liệu SSE từ trợ lý AI bị lỗi định dạng.", false);
         }
+    }
+
+    private static AgentStreamEvent ParseContext(string data)
+    {
+        using var doc = JsonDocument.Parse(data);
+        var root = doc.RootElement;
+        if (root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("intent", out var intentProp)
+            || intentProp.ValueKind != JsonValueKind.String
+            || !root.TryGetProperty("tripContext", out var ctxProp)
+            || ctxProp.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("missingSlots", out var missingProp)
+            || missingProp.ValueKind != JsonValueKind.Array)
+        {
+            return new AgentStreamEvent.Error("INTERNAL", "Dữ liệu SSE từ trợ lý AI bị lỗi định dạng.", false);
+        }
+
+        var intent = intentProp.GetString();
+        if (string.IsNullOrEmpty(intent))
+        {
+            return new AgentStreamEvent.Error("INTERNAL", "Dữ liệu SSE từ trợ lý AI bị lỗi định dạng.", false);
+        }
+
+        var missingSlots = new List<string>();
+        foreach (var item in missingProp.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.String || item.GetString() is not { } s)
+            {
+                return new AgentStreamEvent.Error("INTERNAL", "Dữ liệu SSE từ trợ lý AI bị lỗi định dạng.", false);
+            }
+
+            missingSlots.Add(s);
+        }
+
+        var tripContext = JsonSerializer.Deserialize<AgentTripContext>(ctxProp.GetRawText(), JsonOptions);
+        if (tripContext is null || tripContext.AssumedSlots is null || string.IsNullOrEmpty(tripContext.Status))
+        {
+            return new AgentStreamEvent.Error("INTERNAL", "Dữ liệu SSE từ trợ lý AI bị lỗi định dạng.", false);
+        }
+
+        return new AgentStreamEvent.Context(intent, tripContext, missingSlots);
     }
 
     private static AgentStreamEvent ParseDelta(string data)

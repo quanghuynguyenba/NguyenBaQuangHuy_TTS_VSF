@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     gemini_model: str = ""
     internal_token: SecretStr = SecretStr("")
     llm_timeout_seconds: float = Field(default=60.0, gt=0)
+    extraction_timeout_seconds: float = Field(default=8.0, ge=1, le=15)
 
     @model_validator(mode="after")
     def validate_gemini_config(self) -> Self:

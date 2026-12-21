@@ -88,3 +88,14 @@ Xem `contracts/agent/v1/`:
 - `chat-request.json` — request mẫu
 - `chat-stream-ok.sse` — transcript thành công khớp với `FakeLLMAdapter`
 - `chat-stream-error.sse` — transcript có lỗi `LLM_TIMEOUT` giữa stream
+- `chat-request-trip-context.json` — request mẫu kích hoạt slot filling (`plan_trip`)
+- `chat-stream-context.sse` — transcript có event `context` trước `delta`
+
+## 9. Mở rộng v1.1 — `tripContext` (tương thích ngược)
+- Request `POST /v1/chat/stream` chấp nhận field tuỳ chọn `tripContext` (`destination`, `durationDays`, `budgetVnd`, `partyType`, `partySize`, `clarificationRounds`, `status`, `assumedSlots`). Vi phạm ràng buộc trả `422`.
+- Khi intent là `plan_trip` (hoặc đã có `tripContext` trước đó), Agent phát đúng 1 event `context` **trước** `delta` đầu tiên:
+  ```text
+  event: context
+  data: {"intent":"plan_trip","tripContext":{...},"missingSlots":["party"]}
+  ```
+- Log không ghi giá trị slot (`destination`, `budgetVnd`, `durationDays`, `partySize`); chỉ ghi `intent`, `context_status`, `missing_count`, `clarification_rounds`.

@@ -1,0 +1,39 @@
+event: context
+data: {"intent":"plan_trip","tripContext":{"destination":"Hà Nội","durationDays":2,"budgetVnd":3000000,"partyType":"solo","partySize":1,"clarificationRounds":0,"status":"ready","assumedSlots":[]},"missingSlots":[]}
+
+event: delta
+data: {"text":"Thông tin chuyến đi: Hà Nội · 2 ngày · khoảng 3.000.000 ₫ · đi một mình.\nGiả định: di chuyển bằng taxi/xe công nghệ kết hợp đi bộ; ăn uống món địa phương mức giá tầm trung.\n\n"}
+
+event: delta
+data: {"text":"Xin "}
+
+event: delta
+data: {"text":"chào! "}
+
+event: delta
+data: {"text":"Đây "}
+
+event: delta
+data: {"text":"là "}
+
+event: delta
+data: {"text":"phản "}
+
+event: delta
+data: {"text":"hồi "}
+
+event: delta
+data: {"text":"mẫu "}
+
+event: delta
+data: {"text":"từ "}
+
+event: delta
+data: {"text":"Easy "}
+
+event: delta
+data: {"text":"Travel."}
+
+event: done
+data: {"finishReason":"stop"}
+

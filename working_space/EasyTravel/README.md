@@ -51,6 +51,13 @@ docker compose exec db psql -U easytravel -d easytravel -c "\dx"
 dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=easytravel;Username=easytravel;Password=change-me" --project backend/src/Host
 dotnet tool restore
 dotnet tool run dotnet-ef database update --project backend/src/Modules/Users/Users --startup-project backend/src/Host --context UsersDbContext
+dotnet tool run dotnet-ef database update --project backend/src/Modules/Conversations/Conversations.Infrastructure --startup-project backend/src/Host --context ConversationsDbContext
+```
+
+Rollback migration `AddTripContext` (nếu cần):
+
+```powershell
+dotnet tool run dotnet-ef database update InitialConversations --project backend/src/Modules/Conversations/Conversations.Infrastructure --startup-project backend/src/Host --context ConversationsDbContext
 ```
 
 ### 3. Chạy Python AI Agent

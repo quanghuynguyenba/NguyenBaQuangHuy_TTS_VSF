@@ -42,3 +42,10 @@ def test_build_llm_returns_gemini_when_configured() -> None:
         gemini_model="gemini-test",
     )
     assert isinstance(build_llm(settings), GeminiLLMAdapter)
+
+
+def test_extraction_timeout_setting_bounds() -> None:
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, extraction_timeout_seconds=0)  # type: ignore[call-arg]
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, extraction_timeout_seconds=16)  # type: ignore[call-arg]

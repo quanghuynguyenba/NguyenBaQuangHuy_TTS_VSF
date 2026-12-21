@@ -12,9 +12,10 @@ from easytravel_agent import __version__
 from easytravel_agent.api.chat import is_valid_internal_token
 from easytravel_agent.api.chat import router as chat_router
 from easytravel_agent.api.schemas import HealthResponse
-from easytravel_agent.config.container import build_llm
+from easytravel_agent.config.container import build_llm, build_trip_context_extractor
 from easytravel_agent.config.settings import Settings, get_settings
 from easytravel_agent.ports.llm import LLMPort
+from easytravel_agent.ports.trip_context import TripContextExtractorPort
 
 _CHAT_STREAM_PATH = "/v1/chat/stream"
 
@@ -22,14 +23,21 @@ _CHAT_STREAM_PATH = "/v1/chat/stream"
 def create_app(
     settings: Settings | None = None,
     llm: LLMPort | None = None,
+    trip_context_extractor: TripContextExtractorPort | None = None,
 ) -> FastAPI:
     resolved_settings = settings or get_settings()
     resolved_llm = llm if llm is not None else build_llm(resolved_settings)
+    resolved_extractor = (
+        trip_context_extractor
+        if trip_context_extractor is not None
+        else build_trip_context_extractor(resolved_settings)
+    )
     logging.basicConfig(level=resolved_settings.log_level.upper())
 
     app = FastAPI(title="Easy Travel Agent", version=__version__)
     app.state.settings = resolved_settings
     app.state.llm = resolved_llm
+    app.state.trip_context_extractor = resolved_extractor
 
     @app.middleware("http")
     async def check_internal_token_before_validation(

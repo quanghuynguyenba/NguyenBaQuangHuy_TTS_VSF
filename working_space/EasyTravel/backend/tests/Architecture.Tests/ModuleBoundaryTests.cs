@@ -1,4 +1,3 @@
-using NetArchTest.Rules;
 using Xunit;
 
 namespace Architecture.Tests;
@@ -37,14 +36,18 @@ public sealed class ModuleBoundaryTests
 
         foreach (var assembly in source.Assemblies)
         {
-            var result = Types.InAssembly(assembly)
-                .ShouldNot()
-                .HaveDependencyOnAny(forbiddenAssemblies)
-                .GetResult();
+            var referencedNames = assembly.GetReferencedAssemblies()
+                .Select(r => r.Name)
+                .Where(n => n is not null)
+                .ToHashSet(StringComparer.Ordinal);
+
+            var violations = forbiddenAssemblies
+                .Where(referencedNames.Contains)
+                .ToArray();
 
             Assert.True(
-                result.IsSuccessful,
-                $"{assembly.GetName().Name} must only reference {targetName}.Contracts, not internal assemblies of {targetName}.");
+                violations.Length == 0,
+                $"{assembly.GetName().Name} must only reference {targetName}.Contracts, not internal assemblies of {targetName}: {string.Join(", ", violations)}.");
         }
     }
 }

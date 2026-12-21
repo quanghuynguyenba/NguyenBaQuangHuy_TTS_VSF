@@ -18,8 +18,9 @@ dotnet_diagnostic.CA1000.severity = none
 # Allow snake_case-style underscores in xUnit test method names.
 dotnet_diagnostic.CA1707.severity = none
 
-[*/Migrations/*.cs]
+[**/Migrations/*.cs]
 generated_code = true
+dotnet_diagnostic.CA1861.severity = none
 
 [*.py]
 indent_style = space

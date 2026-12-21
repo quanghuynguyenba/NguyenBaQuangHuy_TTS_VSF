@@ -173,6 +173,71 @@ public sealed class AgentClientTests
     }
 
     [Fact]
+    public async Task Parses_context_event_before_delta()
+    {
+        var sse = LoadFixture("chat-stream-context.sse");
+        var handler = new StubHandler(_ => Task.FromResult(CreateSseResponse(sse)));
+
+        var client = CreateClient(handler);
+        var events = await CollectAsync(client.StreamChatAsync(LoadFixtureRequest()));
+
+        var ctx = Assert.IsType<AgentStreamEvent.Context>(events[0]);
+        Assert.Equal("plan_trip", ctx.Intent);
+        Assert.Equal("Hà Nội", ctx.TripContext.Destination);
+        Assert.Equal(2, ctx.TripContext.DurationDays);
+        Assert.Equal(3_000_000, ctx.TripContext.BudgetVnd);
+        Assert.Equal("ready", ctx.TripContext.Status);
+        Assert.Empty(ctx.MissingSlots);
+        Assert.IsType<AgentStreamEvent.Delta>(events[1]);
+        Assert.IsType<AgentStreamEvent.Done>(events.Last());
+    }
+
+    [Fact]
+    public async Task Serializes_trip_context_when_present_and_omits_when_null()
+    {
+        string? bodyWithNull = null;
+        string? bodyWithContext = null;
+
+        var handler = new StubHandler(async req =>
+        {
+            var raw = await req.Content!.ReadAsStringAsync();
+            if (bodyWithNull is null)
+            {
+                bodyWithNull = raw;
+            }
+            else
+            {
+                bodyWithContext = raw;
+            }
+
+            return CreateSseResponse("event: done\ndata: {\"finishReason\":\"stop\"}\n\n");
+        });
+
+        var client = CreateClient(handler);
+        var baseReq = LoadFixtureRequest();
+        _ = await CollectAsync(client.StreamChatAsync(baseReq));
+        var ctx = new AgentTripContext("Hà Nội", 2, 3_000_000, "solo", 1, 1, "ready", []);
+        _ = await CollectAsync(client.StreamChatAsync(baseReq with { TripContext = ctx }));
+
+        Assert.DoesNotContain("tripContext", bodyWithNull, StringComparison.Ordinal);
+        Assert.Contains("\"tripContext\"", bodyWithContext, StringComparison.Ordinal);
+        Assert.Contains("\"budgetVnd\":3000000", bodyWithContext, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Malformed_context_event_returns_INTERNAL_error()
+    {
+        var handler = new StubHandler(_ =>
+            Task.FromResult(CreateSseResponse("event: context\ndata: {\"intent\":\"plan_trip\"}\n\n")));
+
+        var client = CreateClient(handler);
+        var events = await CollectAsync(client.StreamChatAsync(LoadFixtureRequest()));
+
+        var error = Assert.IsType<AgentStreamEvent.Error>(Assert.Single(events));
+        Assert.Equal("INTERNAL", error.Code);
+    }
+
+    [Fact]
     public async Task Serializes_request_with_camel_case_and_string_roles()
     {
         string? body = null;

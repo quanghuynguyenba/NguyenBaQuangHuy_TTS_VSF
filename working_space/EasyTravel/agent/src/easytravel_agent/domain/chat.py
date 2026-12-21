@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from typing import Literal
 
+from easytravel_agent.domain.trip_context import Intent, SlotName, TripContext
+
 MAX_MESSAGES = 50
 MAX_CONTENT_LENGTH = 4000
 
@@ -42,6 +44,13 @@ class ChatMessage:
 
 
 @dataclass(frozen=True)
+class ContextEvent:
+    intent: Intent
+    trip_context: TripContext
+    missing_slots: tuple[SlotName, ...]
+
+
+@dataclass(frozen=True)
 class DeltaEvent:
     text: str
 
@@ -58,7 +67,7 @@ class ErrorEvent:
     retryable: bool
 
 
-StreamEvent = DeltaEvent | DoneEvent | ErrorEvent
+StreamEvent = ContextEvent | DeltaEvent | DoneEvent | ErrorEvent
 
 
 def validate_messages(messages: list[ChatMessage]) -> None:

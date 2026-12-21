@@ -9,9 +9,11 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
+from easytravel_agent.adapters.fake_trip_context import FakeTripContextExtractor
 from easytravel_agent.api.app import create_app
 from easytravel_agent.config.settings import Settings
 from easytravel_agent.domain.chat import MAX_CONTENT_LENGTH, MAX_MESSAGES, ChatMessage
+from easytravel_agent.domain.trip_context import ExtractionResult
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FIXTURES_DIR = REPO_ROOT / "contracts" / "agent" / "v1"
@@ -25,7 +27,14 @@ def _make_client(timeout_seconds: float = 10.0) -> TestClient:
         internal_token=SecretStr(TOKEN),
         llm_timeout_seconds=timeout_seconds,
     )
-    return TestClient(create_app(settings=settings))
+    return TestClient(
+        create_app(
+            settings=settings,
+            trip_context_extractor=FakeTripContextExtractor(
+                fixed_result=ExtractionResult(intent="general")
+            ),
+        )
+    )
 
 
 def test_chat_stream_matches_shared_contract_fixture() -> None:
@@ -118,6 +127,223 @@ def test_chat_stream_does_not_log_message_content_or_token(
     assert TOKEN not in logs
     assert "req-log-test" in logs
     assert "00000000-0000-0000-0000-000000000001" in logs
+
+
+def test_chat_stream_passes_versioned_system_prompt_to_llm() -> None:
+    from collections.abc import AsyncIterator, Sequence
+
+    from easytravel_agent.domain.chat import ChatMessage
+    from easytravel_agent.domain.prompts import EASYTRAVEL_CHAT_SYSTEM_PROMPT_V1
+
+    captured: dict[str, str | None] = {"system_prompt": None}
+
+    class _SpyLLM:
+        async def stream(
+            self,
+            messages: Sequence[ChatMessage],
+            system_prompt: str | None = None,
+        ) -> AsyncIterator[str]:
+            _ = messages
+            captured["system_prompt"] = system_prompt
+            yield "Chào bạn!"
+
+    settings = Settings(
+        _env_file=None,  # type: ignore[call-arg]
+        llm_provider="fake",
+        internal_token=SecretStr(TOKEN),
+    )
+    client = TestClient(
+        create_app(
+            settings=settings,
+            llm=_SpyLLM(),
+            trip_context_extractor=FakeTripContextExtractor(
+                fixed_result=ExtractionResult(intent="general")
+            ),
+        )
+    )
+    response = client.post(
+        "/v1/chat/stream",
+        json={
+            "conversationId": "00000000-0000-0000-0000-000000000001",
+            "locale": "vi-VN",
+            "messages": [{"role": "user", "content": "Hà Nội đi đâu?"}],
+        },
+        headers={"X-Internal-Token": TOKEN},
+    )
+
+    assert response.status_code == 200
+    assert captured["system_prompt"] == EASYTRAVEL_CHAT_SYSTEM_PROMPT_V1
+    assert "Hà Nội" in EASYTRAVEL_CHAT_SYSTEM_PROMPT_V1
+    assert "đặt chỗ" in EASYTRAVEL_CHAT_SYSTEM_PROMPT_V1
+    assert "thanh toán" in EASYTRAVEL_CHAT_SYSTEM_PROMPT_V1
+    assert "xác minh" in EASYTRAVEL_CHAT_SYSTEM_PROMPT_V1
+
+
+def test_stream_with_trip_context_matches_fixture() -> None:
+    settings = Settings(
+        _env_file=None,  # type: ignore[call-arg]
+        llm_provider="fake",
+        internal_token=SecretStr(TOKEN),
+    )
+    client = TestClient(create_app(settings=settings))
+    request_body = (FIXTURES_DIR / "chat-request-trip-context.json").read_text(encoding="utf-8")
+    expected_sse = (FIXTURES_DIR / "chat-stream-context.sse").read_text(encoding="utf-8")
+
+    response = client.post(
+        "/v1/chat/stream",
+        content=request_body,
+        headers={"Content-Type": "application/json", "X-Internal-Token": TOKEN},
+    )
+    assert response.status_code == 200
+    assert response.text == expected_sse
+
+
+@pytest.mark.parametrize(
+    "bad_context",
+    [
+        {"durationDays": 0},
+        {"clarificationRounds": 3},
+        {"partyType": "family"},
+    ],
+)
+def test_invalid_trip_context_returns_422(bad_context: dict[str, object]) -> None:
+    client = _make_client()
+    response = client.post(
+        "/v1/chat/stream",
+        json=_valid_body(tripContext=bad_context),
+        headers=_auth_headers(),
+    )
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    "bad_context",
+    [
+        {"partyType": "solo", "partySize": 2},
+        {"partyType": "solo", "partySize": None},
+        {"partyType": "group", "partySize": 1},
+        {
+            "destination": None,
+            "durationDays": 2,
+            "budgetVnd": 3_000_000,
+            "partyType": "solo",
+            "partySize": 1,
+            "status": "ready",
+        },
+        {
+            "destination": "Hà Nội",
+            "durationDays": 2,
+            "budgetVnd": 3_000_000,
+            "partyType": "solo",
+            "partySize": 1,
+            "status": "collecting",
+        },
+    ],
+)
+def test_trip_context_cross_field_invariants_return_422(bad_context: dict[str, object]) -> None:
+    client = _make_client()
+    response = client.post(
+        "/v1/chat/stream",
+        json=_valid_body(tripContext=bad_context),
+        headers=_auth_headers(),
+    )
+    assert response.status_code == 422
+
+
+def test_ac1_sample_message_emits_ready_plan_trip_context() -> None:
+    settings = Settings(
+        _env_file=None,  # type: ignore[call-arg]
+        llm_provider="fake",
+        internal_token=SecretStr(TOKEN),
+    )
+    client = TestClient(create_app(settings=settings))
+    response = client.post(
+        "/v1/chat/stream",
+        json=_valid_body(
+            messages=[
+                {
+                    "role": "user",
+                    "content": "Cuối tuần đi Hà Nội 2 ngày, ngân sách 3 triệu, đi một mình",
+                }
+            ]
+        ),
+        headers=_auth_headers(),
+    )
+    assert response.status_code == 200
+    assert "event: context" in response.text
+    assert '"intent":"plan_trip"' in response.text
+    assert '"destination":"Hà Nội"' in response.text
+    assert '"durationDays":2' in response.text
+    assert '"budgetVnd":3000000' in response.text
+    assert '"partyType":"solo"' in response.text
+    assert '"status":"ready"' in response.text
+    assert response.text.index("event: context") < response.text.index("event: delta")
+
+
+def test_food_question_still_general_without_context_event() -> None:
+    settings = Settings(
+        _env_file=None,  # type: ignore[call-arg]
+        llm_provider="fake",
+        internal_token=SecretStr(TOKEN),
+    )
+    client = TestClient(create_app(settings=settings))
+    response = client.post(
+        "/v1/chat/stream",
+        json=_valid_body(messages=[{"role": "user", "content": "Phở ở Hà Nội có gì ngon?"}]),
+        headers=_auth_headers(),
+    )
+    assert response.status_code == 200
+    assert "event: context" not in response.text
+    assert "event: delta" in response.text
+    assert "event: done" in response.text
+
+
+def test_group_without_party_size_is_valid() -> None:
+    client = _make_client()
+    response = client.post(
+        "/v1/chat/stream",
+        json=_valid_body(
+            tripContext={
+                "destination": "Hà Nội",
+                "durationDays": 2,
+                "budgetVnd": None,
+                "partyType": "group",
+                "partySize": None,
+                "clarificationRounds": 1,
+                "status": "collecting",
+                "assumedSlots": [],
+            }
+        ),
+        headers=_auth_headers(),
+    )
+    assert response.status_code == 200
+
+
+def test_missing_trip_context_is_valid() -> None:
+    client = _make_client()
+    response = client.post("/v1/chat/stream", json=_valid_body(), headers=_auth_headers())
+    assert response.status_code == 200
+
+
+def test_log_does_not_contain_slot_values(caplog: pytest.LogCaptureFixture) -> None:
+    settings = Settings(
+        _env_file=None,  # type: ignore[call-arg]
+        llm_provider="fake",
+        internal_token=SecretStr(TOKEN),
+    )
+    client = TestClient(create_app(settings=settings))
+    request_body = (FIXTURES_DIR / "chat-request-trip-context.json").read_text(encoding="utf-8")
+
+    with caplog.at_level(logging.INFO):
+        response = client.post(
+            "/v1/chat/stream",
+            content=request_body,
+            headers={"Content-Type": "application/json", "X-Internal-Token": TOKEN},
+        )
+    assert response.status_code == 200
+    assert "3000000" not in caplog.text
+    assert "Hà Nội" not in caplog.text
+    assert "intent=plan_trip" in caplog.text
 
 
 def _auth_headers() -> dict[str, str]:
@@ -249,7 +475,15 @@ def test_api_emits_llm_timeout_error_event() -> None:
         internal_token=SecretStr(TOKEN),
         llm_timeout_seconds=0.05,
     )
-    client = TestClient(create_app(settings=settings, llm=_SlowLLM()))
+    client = TestClient(
+        create_app(
+            settings=settings,
+            llm=_SlowLLM(),
+            trip_context_extractor=FakeTripContextExtractor(
+                fixed_result=ExtractionResult(intent="general")
+            ),
+        )
+    )
     response = client.post("/v1/chat/stream", json=_valid_body(), headers=_auth_headers())
 
     assert response.status_code == 200
@@ -274,7 +508,15 @@ def test_api_emits_timeout_after_partial_delta_without_done() -> None:
         internal_token=SecretStr(TOKEN),
         llm_timeout_seconds=0.2,
     )
-    client = TestClient(create_app(settings=settings, llm=_PartialThenHangLLM()))
+    client = TestClient(
+        create_app(
+            settings=settings,
+            llm=_PartialThenHangLLM(),
+            trip_context_extractor=FakeTripContextExtractor(
+                fixed_result=ExtractionResult(intent="general")
+            ),
+        )
+    )
     response = client.post("/v1/chat/stream", json=_valid_body(), headers=_auth_headers())
 
     assert response.status_code == 200
@@ -301,7 +543,15 @@ def test_api_maps_unexpected_llm_error_without_leaking_details(
         llm_provider="fake",
         internal_token=SecretStr(TOKEN),
     )
-    client = TestClient(create_app(settings=settings, llm=_BoomLLM()))
+    client = TestClient(
+        create_app(
+            settings=settings,
+            llm=_BoomLLM(),
+            trip_context_extractor=FakeTripContextExtractor(
+                fixed_result=ExtractionResult(intent="general")
+            ),
+        )
+    )
 
     with caplog.at_level(logging.INFO):
         response = client.post("/v1/chat/stream", json=_valid_body(), headers=_auth_headers())
