@@ -1,0 +1,10 @@
+{
+  "conversationId": "00000000-0000-0000-0000-000000000001",
+  "locale": "vi-VN",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Gợi ý lịch trình 1 ngày ở Hà Nội"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+
+# Namespace Shared.Kernel, type Error, and Result<T> factory methods are mandated by SPEC §5.
+dotnet_diagnostic.CA1716.severity = none
+dotnet_diagnostic.CA1000.severity = none
+
+[backend/tests/**/*.cs]
+# Allow snake_case-style underscores in xUnit test method names.
+dotnet_diagnostic.CA1707.severity = none
+
+[*/Migrations/*.cs]
+generated_code = true
+
+[*.py]
+indent_style = space
+indent_size = 4
+
+[*.{ts,mts,cts,js,mjs,vue,json,yml,yaml,md,html,css}]
+indent_style = space
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false

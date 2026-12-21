@@ -1,0 +1,6 @@
+event: delta
+data: {"text":"Đang "}
+
+event: error
+data: {"code":"LLM_TIMEOUT","message":"Yêu cầu tới trợ lý AI quá thời gian.","retryable":true}
+
