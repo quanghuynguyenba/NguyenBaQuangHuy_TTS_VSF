@@ -3,11 +3,15 @@ using Conversations.Application;
 using Conversations.Infrastructure;
 using Feedback;
 using Host.Health;
+using Host.Security;
 using KB;
+using KB.Infrastructure.Maps;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Shared.AgentClient;
+using Shared.Kernel.Security;
 using Trips.Api;
 using Trips.Application;
 using Trips.Infrastructure;
@@ -34,11 +38,21 @@ builder.Services.AddUsersModule(builder.Configuration);
 builder.Services.AddKBModule(builder.Configuration);
 builder.Services.AddFeedbackModule(builder.Configuration);
 
+builder.Services
+    .AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, InternalTokenAuthenticationHandler>(
+        InternalAccess.SchemeName,
+        _ => { });
+
 builder.Services.AddAuthorization(options =>
 {
     options.FallbackPolicy = new AuthorizationPolicyBuilder(UsersAuthentication.SchemeName)
         .RequireAuthenticatedUser()
         .Build();
+
+    options.AddPolicy(InternalAccess.PolicyName, policy =>
+        policy.AddAuthenticationSchemes(InternalAccess.SchemeName)
+            .RequireAuthenticatedUser());
 });
 
 builder.Services
@@ -50,6 +64,9 @@ builder.Services
         timeout: TimeSpan.FromSeconds(3))
     .AddCheck<AgentHealthCheck>(
         "agent",
+        failureStatus: HealthStatus.Degraded)
+    .AddCheck<MapsHealthCheck>(
+        "maps",
         failureStatus: HealthStatus.Degraded);
 
 var app = builder.Build();

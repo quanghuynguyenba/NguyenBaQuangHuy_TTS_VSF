@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = Field(default=60.0, gt=0)
     extraction_timeout_seconds: float = Field(default=8.0, ge=1, le=15)
 
+    kb_provider: Literal["none", "http"] = "none"
+    product_api_base_url: str = "http://127.0.0.1:5080"
+    kb_timeout_seconds: float = Field(default=3.0, ge=0.5, le=10.0)
+
     @model_validator(mode="after")
     def validate_gemini_config(self) -> Self:
         if self.llm_provider == "gemini":

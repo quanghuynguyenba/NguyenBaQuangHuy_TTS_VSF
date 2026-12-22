@@ -99,3 +99,18 @@ Xem `contracts/agent/v1/`:
   data: {"intent":"plan_trip","tripContext":{...},"missingSlots":["party"]}
   ```
 - Log không ghi giá trị slot (`destination`, `budgetVnd`, `durationDays`, `partySize`); chỉ ghi `intent`, `context_status`, `missing_count`, `clarification_rounds`.
+
+## Product API nội bộ cho Agent
+
+Các endpoint nội bộ trên .NET `Host` dùng header `X-Internal-Token` (so sánh constant-time với `Agent:InternalToken` / `AGENT_INTERNAL_TOKEN`), **không** dùng cookie phiên khách. Không expose `/internal/*` ra internet trên môi trường production.
+
+### `GET /internal/kb/maps/route`
+- Query: `origin=lat,lng`, `destination=lat,lng`, `mode=car|bike|taxi` (mặc định `car`).
+- `200 OK`: `{ "distanceMeters": 2310, "durationSeconds": 540, "polyline": "...", "provider": "goong" | "osm" }`.
+- Lỗi: `400` (`INVALID_INPUT` / `INVALID_COORDINATES`), `401` (thiếu/sai token), `429` (`RATE_LIMITED`), `503` (`MAP_UNAVAILABLE`).
+
+### `POST /internal/kb/search`
+- Body: `{ "query": "Văn Miếu mở cửa mấy giờ?", "topK": 5 }` (`query` 1–500 ký tự, `topK` 1–10).
+- `200 OK`: `{ "results": [{ "placeSlug", "placeName", "category", "area", "sourceType", "title", "content", "score", "verificationStatus", "verifiedAt", "updatedAt", "sourceUrls" }] }`.
+- Lỗi: `400` (`INVALID_INPUT`), `401` (thiếu/sai token), `429` (`RATE_LIMITED`), `503` (`KB_SEARCH_UNAVAILABLE`).
+- Log không ghi nội dung `query` hay `content`.

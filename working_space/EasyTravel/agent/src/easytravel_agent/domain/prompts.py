@@ -1,5 +1,8 @@
 """Versioned system prompts for Easy Travel Agent."""
 
+from collections.abc import Sequence
+
+from easytravel_agent.domain.knowledge import KnowledgeSnippet
 from easytravel_agent.domain.trip_context import TripContext, format_vnd
 
 EASYTRAVEL_CHAT_SYSTEM_PROMPT_V1 = (
@@ -30,35 +33,63 @@ TRIP_CONTEXT_EXTRACTION_PROMPT_V1 = (
 )
 
 
-def build_chat_system_prompt(context: TripContext | None) -> str:
-    if context is None:
-        return EASYTRAVEL_CHAT_SYSTEM_PROMPT_V1
-
-    parts: list[str] = []
-    if context.destination:
-        parts.append(f"điểm đến {context.destination}")
-    if context.duration_days is not None:
-        parts.append(f"thời lượng {context.duration_days} ngày")
-    if context.budget_vnd is not None:
-        parts.append(f"ngân sách {format_vnd(context.budget_vnd)}")
-    if context.party_type == "solo":
-        parts.append("đi một mình")
-    elif context.party_type == "group":
-        if context.party_size is not None:
-            parts.append(f"nhóm {context.party_size} người")
+def _format_knowledge_block(knowledge: Sequence[KnowledgeSnippet]) -> str:
+    lines = ["Thông tin từ Knowledge Base Easy Travel (Hà Nội):"]
+    for idx, snippet in enumerate(knowledge, start=1):
+        if snippet.verified and snippet.verified_at is not None:
+            badge = f"[Đã xác minh {snippet.verified_at.strftime('%d/%m/%Y')}]"
         else:
-            parts.append("đi nhóm")
+            badge = "[Chưa xác minh — tham khảo]"
+        heading = f"{snippet.place_name} ({snippet.title})" if snippet.title else snippet.place_name
+        lines.append(f"{idx}. {badge} {heading} — {snippet.truncated_content()}")
 
-    summary = ", ".join(parts) if parts else "chưa rõ chi tiết"
-    assumed = (
-        f" Các slot đang dùng giả định: {', '.join(context.assumed_slots)}."
-        if context.assumed_slots
-        else ""
+    lines.append(
+        "Quy tắc: ưu tiên dùng thông tin trên. "
+        'Giá, giờ mở cửa, địa chỉ lấy từ mục "Chưa xác minh" hoặc không có trong danh sách '
+        'phải ghi kèm "(tham khảo — cần kiểm tra tại chỗ)". '
+        "Không tự đưa ra con số không có trong danh sách. "
+        "Nếu danh sách không liên quan tới câu hỏi, hãy bỏ qua nó."
     )
+    return "\n".join(lines)
 
-    return (
-        f"{EASYTRAVEL_CHAT_SYSTEM_PROMPT_V1}\n\n"
-        f"Ngữ cảnh chuyến đi đã thống nhất với người dùng: {summary}.{assumed} "
-        "Đoạn tóm tắt ngữ cảnh đã được hiển thị trước câu trả lời — không lặp lại; "
-        "trả lời ngắn gọn, dưới 3000 ký tự."
-    )
+
+def build_chat_system_prompt(
+    context: TripContext | None,
+    knowledge: Sequence[KnowledgeSnippet] = (),
+) -> str:
+    if context is None:
+        base = EASYTRAVEL_CHAT_SYSTEM_PROMPT_V1
+    else:
+        parts: list[str] = []
+        if context.destination:
+            parts.append(f"điểm đến {context.destination}")
+        if context.duration_days is not None:
+            parts.append(f"thời lượng {context.duration_days} ngày")
+        if context.budget_vnd is not None:
+            parts.append(f"ngân sách {format_vnd(context.budget_vnd)}")
+        if context.party_type == "solo":
+            parts.append("đi một mình")
+        elif context.party_type == "group":
+            if context.party_size is not None:
+                parts.append(f"nhóm {context.party_size} người")
+            else:
+                parts.append("đi nhóm")
+
+        summary = ", ".join(parts) if parts else "chưa rõ chi tiết"
+        assumed = (
+            f" Các slot đang dùng giả định: {', '.join(context.assumed_slots)}."
+            if context.assumed_slots
+            else ""
+        )
+
+        base = (
+            f"{EASYTRAVEL_CHAT_SYSTEM_PROMPT_V1}\n\n"
+            f"Ngữ cảnh chuyến đi đã thống nhất với người dùng: {summary}.{assumed} "
+            "Đoạn tóm tắt ngữ cảnh đã được hiển thị trước câu trả lời — không lặp lại; "
+            "trả lời ngắn gọn, dưới 3000 ký tự."
+        )
+
+    if not knowledge:
+        return base
+
+    return f"{base}\n\n{_format_knowledge_block(knowledge)}"

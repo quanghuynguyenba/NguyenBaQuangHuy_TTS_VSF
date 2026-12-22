@@ -7,6 +7,7 @@ public sealed class ThinModuleLayerTests
 {
     [Theory]
     [InlineData("Users")]
+    [InlineData("KB")]
     public void Thin_module_Domain_does_not_depend_on_EfCore_AspNetCore_or_outer_layers(string moduleName)
     {
         var assembly = Modules.All.Single(m => m.Name == moduleName).Assemblies.Single();
@@ -29,6 +30,7 @@ public sealed class ThinModuleLayerTests
 
     [Theory]
     [InlineData("Users")]
+    [InlineData("KB")]
     public void Thin_module_Application_does_not_depend_on_EfCore_AspNetCore_Infrastructure_or_Api(string moduleName)
     {
         var assembly = Modules.All.Single(m => m.Name == moduleName).Assemblies.Single();

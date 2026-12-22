@@ -1,4 +1,5 @@
 using Host.Health;
+using KB.Infrastructure.Maps;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,6 +18,9 @@ public sealed class EasyTravelApiFactory : WebApplicationFactory<Program>, IAsyn
         .Build();
 
     public StubAgentHandler AgentHandler { get; } = new();
+    public StubMapsHandler GoongHandler { get; } = new();
+    public StubMapsHandler NominatimHandler { get; } = new();
+    public StubMapsHandler OsrmHandler { get; } = new();
 
     public string? ConnectionStringOverride { get; set; }
 
@@ -38,6 +42,12 @@ public sealed class EasyTravelApiFactory : WebApplicationFactory<Program>, IAsyn
         builder.UseSetting("Agent:InternalToken", "test-internal-token");
         builder.UseSetting("Agent:HealthTimeoutSeconds", "1");
         builder.UseSetting("Users:GuestSession:CreatePermitPerMinute", "1000");
+        builder.UseSetting("KB:Maps:GoongApiKey", "test-key");
+        builder.UseSetting("KB:Maps:ContactEmail", "test@example.com");
+        builder.UseSetting("KB:Maps:RateLimitPerMinute", "30");
+        builder.UseSetting("KB:Maps:InternalRateLimitPerMinute", "120");
+        builder.UseSetting("KB:Embedding:Provider", "fake");
+        builder.UseSetting("KB:Search:MinScore", "0.5");
 
         builder.ConfigureServices(services =>
         {
@@ -46,6 +56,30 @@ public sealed class EasyTravelApiFactory : WebApplicationFactory<Program>, IAsyn
                 options.HttpMessageHandlerBuilderActions.Add(httpBuilder =>
                 {
                     httpBuilder.PrimaryHandler = AgentHandler;
+                });
+            });
+
+            services.Configure<HttpClientFactoryOptions>(GoongMapProvider.HttpClientName, options =>
+            {
+                options.HttpMessageHandlerBuilderActions.Add(httpBuilder =>
+                {
+                    httpBuilder.PrimaryHandler = GoongHandler;
+                });
+            });
+
+            services.Configure<HttpClientFactoryOptions>(OsmFallbackProvider.NominatimClientName, options =>
+            {
+                options.HttpMessageHandlerBuilderActions.Add(httpBuilder =>
+                {
+                    httpBuilder.PrimaryHandler = NominatimHandler;
+                });
+            });
+
+            services.Configure<HttpClientFactoryOptions>(OsmFallbackProvider.OsrmClientName, options =>
+            {
+                options.HttpMessageHandlerBuilderActions.Add(httpBuilder =>
+                {
+                    httpBuilder.PrimaryHandler = OsrmHandler;
                 });
             });
         });

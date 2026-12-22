@@ -68,10 +68,11 @@ flowchart TB
   Host --> Agent["Python AI Agent Process\n(LangGraph / Tools / RAG)"]
 
   Agent --> LLM["LLM Provider"]
-  Agent --> VDB[(Vector DB / embeddings)]
-  Agent --> Ext["External APIs\nMaps · Weather · YouTube …"]
+  Agent --> Ext["External APIs\nWeather · YouTube …"]
+  Agent --> ModKB
+  ModKB --> Maps["Maps (Goong + OSM fallback)"]
   ModKB --> DB
-  ModKB -.-> VDB
+  ModKB --> VDB[(Vector DB / pgvector)]
 ```
 
 **Deploy shape (MVP):**

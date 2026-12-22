@@ -1,0 +1,82 @@
+[
+  {
+    "slug": "ho-hoan-kiem",
+    "placeSlug": "ho-hoan-kiem",
+    "title": "Hồ Hoàn Kiếm và truyền thuyết trả gươm thần",
+    "contentFile": "narrations/ho-hoan-kiem.md",
+    "sources": [{ "url": "https://vi.wikipedia.org/wiki/H%E1%BB%93_Ho%C3%A0n_Ki%E1%BA%BFm", "title": "Wikipedia – Hồ Hoàn Kiếm" }],
+    "verification": { "status": "unverified", "verifiedAt": null, "verifiedBy": null }
+  },
+  {
+    "slug": "van-mieu-quoc-tu-giam",
+    "placeSlug": "van-mieu-quoc-tu-giam",
+    "title": "Văn Miếu – Quốc Tử Giám: trường đại học đầu tiên của Việt Nam",
+    "contentFile": "narrations/van-mieu-quoc-tu-giam.md",
+    "sources": [{ "url": "https://vi.wikipedia.org/wiki/V%C4%83n_Mi%E1%BA%BFu_%E2%80%93_Qu%E1%BB%91c_T%E1%BB%AD_Gi%C3%A1m", "title": "Wikipedia – Văn Miếu – Quốc Tử Giám" }],
+    "verification": { "status": "unverified", "verifiedAt": null, "verifiedBy": null }
+  },
+  {
+    "slug": "hoang-thanh-thang-long",
+    "placeSlug": "hoang-thanh-thang-long",
+    "title": "Hoàng thành Thăng Long: hơn một nghìn năm lịch sử kinh đô",
+    "contentFile": "narrations/hoang-thanh-thang-long.md",
+    "sources": [{ "url": "https://hoangthanhthanglong.vn/", "title": "Trung tâm Bảo tồn Di sản Thăng Long – Hà Nội" }],
+    "verification": { "status": "unverified", "verifiedAt": null, "verifiedBy": null }
+  },
+  {
+    "slug": "lang-chu-tich-ho-chi-minh",
+    "placeSlug": "lang-chu-tich-ho-chi-minh",
+    "title": "Lăng Chủ tịch Hồ Chí Minh và quảng trường Ba Đình",
+    "contentFile": "narrations/lang-chu-tich-ho-chi-minh.md",
+    "sources": [{ "url": "https://vi.wikipedia.org/wiki/L%C4%83ng_Ch%E1%BB%A7_t%E1%BB%8Bch_H%E1%BB%93_Ch%C3%AD_Minh", "title": "Wikipedia – Lăng Chủ tịch Hồ Chí Minh" }],
+    "verification": { "status": "unverified", "verifiedAt": null, "verifiedBy": null }
+  },
+  {
+    "slug": "chua-mot-cot",
+    "placeSlug": "chua-mot-cot",
+    "title": "Chùa Một Cột: đài sen giữa lòng Hà Nội",
+    "contentFile": "narrations/chua-mot-cot.md",
+    "sources": [{ "url": "https://vi.wikipedia.org/wiki/Ch%C3%B9a_M%E1%BB%99t_C%E1%BB%99t", "title": "Wikipedia – Chùa Một Cột" }],
+    "verification": { "status": "unverified", "verifiedAt": null, "verifiedBy": null }
+  },
+  {
+    "slug": "nha-tu-hoa-lo",
+    "placeSlug": "nha-tu-hoa-lo",
+    "title": "Di tích Nhà tù Hỏa Lò: ký ức lịch sử và lòng kiên trung",
+    "contentFile": "narrations/nha-tu-hoa-lo.md",
+    "sources": [{ "url": "https://hoalo.vn/", "title": "Trang thông tin Di tích Nhà tù Hỏa Lò" }],
+    "verification": { "status": "unverified", "verifiedAt": null, "verifiedBy": null }
+  },
+  {
+    "slug": "chua-tran-quoc",
+    "placeSlug": "chua-tran-quoc",
+    "title": "Chùa Trấn Quốc: ngôi cổ tự hơn 1.500 năm bên Hồ Tây",
+    "contentFile": "narrations/chua-tran-quoc.md",
+    "sources": [{ "url": "https://vi.wikipedia.org/wiki/Ch%C3%B9a_Tr%E1%BA%A5n_Qu%E1%BB%91c", "title": "Wikipedia – Chùa Trấn Quốc" }],
+    "verification": { "status": "unverified", "verifiedAt": null, "verifiedBy": null }
+  },
+  {
+    "slug": "pho-co-ha-noi",
+    "placeSlug": "pho-co-ha-noi",
+    "title": "Phố cổ Hà Nội: dấu ấn 36 phố phường",
+    "contentFile": "narrations/pho-co-ha-noi.md",
+    "sources": [{ "url": "https://vi.wikipedia.org/wiki/Khu_ph%E1%BB%91_c%E1%BB%95_H%C3%A0_N%E1%BB%99i", "title": "Wikipedia – Khu phố cổ Hà Nội" }],
+    "verification": { "status": "unverified", "verifiedAt": null, "verifiedBy": null }
+  },
+  {
+    "slug": "nha-hat-lon-ha-noi",
+    "placeSlug": "nha-hat-lon-ha-noi",
+    "title": "Nhà hát Lớn Hà Nội: kiệt tác kiến trúc Pháp cổ",
+    "contentFile": "narrations/nha-hat-lon-ha-noi.md",
+    "sources": [{ "url": "https://hanoioperahouse.org.vn/", "title": "Nhà hát Lớn Hà Nội" }],
+    "verification": { "status": "unverified", "verifiedAt": null, "verifiedBy": null }
+  },
+  {
+    "slug": "bao-tang-dan-toc-hoc-viet-nam",
+    "placeSlug": "bao-tang-dan-toc-hoc-viet-nam",
+    "title": "Bảo tàng Dân tộc học Việt Nam: bức tranh 54 dân tộc",
+    "contentFile": "narrations/bao-tang-dan-toc-hoc-viet-nam.md",
+    "sources": [{ "url": "https://www.vme.org.vn/", "title": "Bảo tàng Dân tộc học Việt Nam" }],
+    "verification": { "status": "unverified", "verifiedAt": null, "verifiedBy": null }
+  }
+]

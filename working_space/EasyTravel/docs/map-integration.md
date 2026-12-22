@@ -1,3 +1,5 @@
+> **Ghi chú:** Đã hiện thực trong `MAP-01` theo Clean Architecture (`backend/src/Modules/KB/KB/`); code mẫu bên dưới chỉ tham khảo — xem `.agent-workspace/features/MAP-01-goong-maps/SPEC.md` và `PROJECT-PROFILE.md` §10.
+
 # Hướng Dẫn Tích Hợp Bản Đồ Tối Ưu Chi Phí & High Availability (.NET Backend)
 
 Tài liệu này hướng dẫn tích hợp bản đồ cho website tại Việt Nam (đầy đủ 4 tính năng: **Map + Marker**, **Autocomplete**, **Geocoding**, **Routing**) với kiến trúc **0 VNĐ chi phí nền**, tối ưu hóa lưu đệm trên **.NET** và **tự động chuyển đổi dự phòng (Auto-Fallback)** sang OpenStreetMap khi Goong Maps hết quota hoặc gián đoạn.

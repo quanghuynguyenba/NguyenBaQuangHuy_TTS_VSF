@@ -60,6 +60,30 @@ Rollback migration `AddTripContext` (nếu cần):
 dotnet tool run dotnet-ef database update InitialConversations --project backend/src/Modules/Conversations/Conversations.Infrastructure --startup-project backend/src/Host --context ConversationsDbContext
 ```
 
+### Knowledge Base (`KB`), Bản đồ (`MAP-01`) & RAG (`KB-RAG`)
+
+```powershell
+# Migration & rollback KbDbContext
+dotnet tool run dotnet-ef database update --project backend/src/Modules/KB/KB --startup-project backend/src/Host --context KbDbContext
+dotnet tool run dotnet-ef database update InitialKb --project backend/src/Modules/KB/KB --startup-project backend/src/Host --context KbDbContext
+dotnet tool run dotnet-ef database update 0 --project backend/src/Modules/KB/KB --startup-project backend/src/Host --context KbDbContext
+
+# KB CLI (validate không cần DB/mạng)
+dotnet run --project backend/tools/KbCli -- validate data/kb/hanoi
+dotnet run --project backend/tools/KbCli -- geocode data/kb/hanoi
+dotnet run --project backend/tools/KbCli -- import data/kb/hanoi
+dotnet run --project backend/tools/KbCli -- stats
+dotnet run --project backend/tools/KbCli -- index
+
+# Đánh giá retrieval Hà Nội (cần Host đang chạy + AGENT_INTERNAL_TOKEN)
+cd agent
+.\.venv\Scripts\python evals/retrieval/run_retrieval_eval.py
+```
+
+- **Đổi model embedding**: sau khi đổi `KB__Embedding__Model`, bắt buộc chạy lại `KbCli index` vì search chỉ truy vấn chunk đúng model hiện tại.
+- **Goong Maps key**: đặt `KB__Maps__GoongApiKey` qua `dotnet user-secrets --project backend/src/Host` (không commit). Khi chưa có key, hệ thống tự fallback sang OSM (Nominatim/OSRM) với throttle 1 req/s; autocomplete trả danh sách rỗng (`provider: "none"`).
+- **Production**: OSRM public server chỉ dùng cho dev/MVP (`KB__Maps__FallbackEnabled=false` nếu cần tắt). Reverse proxy phải chặn `/internal/*` không cho truy cập từ internet.
+
 ### 3. Chạy Python AI Agent
 
 ```powershell

@@ -11,6 +11,7 @@ from easytravel_agent.domain.chat import (
     DoneEvent,
     StreamEvent,
 )
+from easytravel_agent.domain.knowledge import KB_QUERY_MAX_CHARS, KB_TOP_K, KnowledgeSnippet
 from easytravel_agent.domain.prompts import build_chat_system_prompt
 from easytravel_agent.domain.trip_context import (
     MAX_CLARIFICATION_ROUNDS,
@@ -24,10 +25,36 @@ from easytravel_agent.domain.trip_context import (
     resolve_intent,
 )
 from easytravel_agent.graph.chat import run_chat
+from easytravel_agent.ports.knowledge import KnowledgeError, KnowledgePort
 from easytravel_agent.ports.llm import LLMPort
 from easytravel_agent.ports.trip_context import TripContextExtractorPort
 
 logger = logging.getLogger(__name__)
+
+
+async def _retrieve_knowledge(
+    knowledge: KnowledgePort | None,
+    messages: Sequence[ChatMessage],
+    timeout_seconds: float,
+) -> list[KnowledgeSnippet]:
+    if knowledge is None:
+        return []
+    last_user = next((m.content for m in reversed(messages) if m.role == "user"), "")
+    query = last_user.strip()[:KB_QUERY_MAX_CHARS]
+    if not query:
+        return []
+    try:
+        async with asyncio.timeout(timeout_seconds):
+            results = await knowledge.search(query, KB_TOP_K)
+        logger.info(
+            "kb_outcome=%s kb_hits=%d",
+            "hit" if results else "empty",
+            len(results),
+        )
+        return results
+    except (KnowledgeError, TimeoutError) as exc:
+        logger.warning("kb_outcome=error error_type=%s", type(exc).__name__)
+        return []
 
 
 async def run_trip_turn(
@@ -38,6 +65,8 @@ async def run_trip_turn(
     *,
     llm_timeout_seconds: float,
     extraction_timeout_seconds: float,
+    knowledge: KnowledgePort | None = None,
+    kb_timeout_seconds: float = 3.0,
 ) -> AsyncIterator[StreamEvent]:
     """Extract intent/slots, enforce BR-01 max 2 clarification rounds, then stream reply."""
     try:
@@ -45,6 +74,7 @@ async def run_trip_turn(
             extracted = await extractor.extract(messages, previous)
     except Exception as exc:
         logger.warning("trip_context extraction failed error_type=%s", type(exc).__name__)
+        snippets = await _retrieve_knowledge(knowledge, messages, kb_timeout_seconds)
         if previous is not None:
             yield ContextEvent(
                 intent="general",
@@ -55,13 +85,14 @@ async def run_trip_turn(
             llm,
             messages,
             timeout_seconds=llm_timeout_seconds,
-            system_prompt=build_chat_system_prompt(previous),
+            system_prompt=build_chat_system_prompt(previous, snippets),
         ):
             yield evt
         return
 
     intent = resolve_intent(extracted, previous)
     if intent == "general":
+        snippets = await _retrieve_knowledge(knowledge, messages, kb_timeout_seconds)
         if previous is not None:
             yield ContextEvent(
                 intent="general",
@@ -72,7 +103,7 @@ async def run_trip_turn(
             llm,
             messages,
             timeout_seconds=llm_timeout_seconds,
-            system_prompt=build_chat_system_prompt(previous),
+            system_prompt=build_chat_system_prompt(previous, snippets),
         ):
             yield evt
         return

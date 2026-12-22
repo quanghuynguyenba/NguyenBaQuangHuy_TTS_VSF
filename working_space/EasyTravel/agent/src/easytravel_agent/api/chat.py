@@ -262,6 +262,8 @@ async def chat_stream(
                 previous_ctx,
                 llm_timeout_seconds=settings.llm_timeout_seconds,
                 extraction_timeout_seconds=settings.extraction_timeout_seconds,
+                knowledge=getattr(request.app.state, "knowledge", None),
+                kb_timeout_seconds=settings.kb_timeout_seconds,
             ):
                 if await request.is_disconnected():
                     break
