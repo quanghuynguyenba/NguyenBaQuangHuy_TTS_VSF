@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <UserSecretsId>easytravel-host-dev-01</UserSecretsId>
-  </PropertyGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\..\src\Modules\KB\KB\KB.csproj" />
-  </ItemGroup>
-</Project>

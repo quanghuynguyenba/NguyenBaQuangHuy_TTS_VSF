@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <FrameworkReference Include="Microsoft.AspNetCore.App" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\Conversations.Application\Conversations.Application.csproj" />
-    <ProjectReference Include="..\Conversations.Contracts\Conversations.Contracts.csproj" />
-  </ItemGroup>
-</Project>

@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\Conversations.Domain\Conversations.Domain.csproj" />
-    <ProjectReference Include="..\..\Users\Users.Contracts\Users.Contracts.csproj" />
-  </ItemGroup>
-</Project>

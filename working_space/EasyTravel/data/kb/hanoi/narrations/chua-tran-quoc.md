@@ -1,3 +1,0 @@
-Chùa Trấn Quốc là ngôi chùa cổ nhất ở Hà Nội với bề dày lịch sử hơn 1.500 năm, nằm trên một bán đảo nhỏ yên bình bên phía đông Hồ Tây. Chùa được xây dựng ban đầu từ thời Tiền Lý bên bờ sông Hồng, sau đó được dời về vị trí hiện nay vào đầu thế kỷ mười bảy. Tên gọi Trấn Quốc mang ý nghĩa cầu mong đất nước thái bình, thịnh vượng và nhân dân ấm no.
-
-Điểm nhấn nổi bật nhất trong khuôn viên chùa là bảo tháp Lục Độ Đài Sen cao nhiều tầng màu đỏ gạch, soi bóng xuống mặt nước mênh mông của Hồ Tây. Bên cạnh đó là cây bồ đề quý được tặng từ Ấn Độ cùng nhiều pho tượng cổ tinh xảo mang đậm nghệ thuật Phật giáo Việt Nam. Thời điểm đẹp nhất để ghé thăm là vào buổi sáng sớm khi không gian tĩnh lặng hoặc lúc chiều muộn ngắm hoàng hôn buông xuống trên đường Thanh Niên rợp bóng cây.
