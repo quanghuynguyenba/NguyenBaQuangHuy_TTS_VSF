@@ -140,3 +140,5 @@ Mở trình duyệt tại `http://localhost:5173` (proxy `/api` → `http://loca
 - [docs/agent-contract.md](docs/agent-contract.md) — Contract v1 .NET ↔ Agent (`POST /v1/chat/stream`)
 - [.agent-workspace/PROJECT-PROFILE.md](.agent-workspace/PROJECT-PROFILE.md) — Hồ sơ kỹ thuật dự án
 - [.agent-workspace/features/FND-01-solution-skeleton/](.agent-workspace/features/FND-01-solution-skeleton/) — SPEC & PLAN cho skeleton
+
+test
